@@ -12,17 +12,17 @@ public class Pokemon {
     }
     public Pokemon(String name, Type type, int attack, int defense, int health) { // assigning builder values
         if (attack >=0 )
-            this.attack = attack; // ignore negative attack
+            this.setAttack(attack);// ignore negative attack
         if (defense >=0)
-            this.defense = defense; // ignore negative defense
+            this.setDefense( defense); // ignore negative defense
         if (health >=1)
-            this.health = health; // health must be at least 1
+            this.setHealth(health);// health must be at least 1
         if (name == null)
             name = "Pikachu"; // default name fallback
-        this.name = name;
+        this.setName(name);
         if (type == null)
             type = new Type(null); // using polymorphisem the water defined in the type builder
-        this.type = type;//assigning type
+        this.setType(type);//assigning type
     }
     public Pokemon(Pokemon other){ // copy constructor
         this.name = other.name;
@@ -83,3 +83,9 @@ public class Pokemon {
 
     }
 }
+/*
+
+
+
+
+*/
