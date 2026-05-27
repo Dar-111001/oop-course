@@ -1,4 +1,26 @@
 /small_java_practice/
+
+# Compiled Java
 *.class
-*.DS_Store
-assignment7/test.ser
+
+# Build output
+out/
+
+# Serialized runtime data
+*.ser
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Eclipse
+.classpath
+.project
+.settings/
