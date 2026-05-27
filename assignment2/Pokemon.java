@@ -26,7 +26,7 @@ public class Pokemon {
     }
     public Pokemon(Pokemon other){ // copy constructor
         this.name = other.name;
-        this.type = other.type;
+        this.setType(other.type);// we need to use setter to avoid shallow copy
         this.attack = other.attack;
         this.defense = other.defense;
         this.health = other.health;

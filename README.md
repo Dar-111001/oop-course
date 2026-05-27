@@ -1,6 +1,6 @@
 # Object-Oriented Programming — Java Assignments
 
-Seven assignments from a university OOP course, building from algorithmic fundamentals up to a full generic data-structure library integrated with a domain model.
+Eight assignments spanning two courses — an OOP course building a generic data-structure library, and a data structure course implementing advanced data structures from scratch.
 
 ---
 
@@ -80,6 +80,25 @@ Combined everything into a production-style feature:
 
 ---
 
+---
+
+## data_structure_assignment — Hash Tables & AVL Trees (Algorithms Course)
+**[`data_structure_assignment/`](data_structure_assignment/)**
+
+Two-part assignment implementing advanced data structures for a spell-book system:
+
+**Part 1 — Double Hashing** ([`part_1/`](assignment8/part_1/))
+- `DoubleHashTable` — open-addressing hash table using double hashing `(h1 + i·h2) % capacity` for collision resolution
+- Two independent polynomial hash functions to minimise clustering
+- Tracks probe steps per operation for performance analysis
+
+**Part 2 — Hash Table + AVL Tree Hybrid** ([`part_2/`](assignment8/part_2/))
+- `AVLTree` — self-balancing BST keyed by spell power level, with all four rotation cases (LL, RR, LR, RL) and height tracking
+- `getTopK(k)` via reverse in-order traversal — returns top-k spells without a separate sort
+- `HashAVLSpellTable` — chaining hash table where each bucket holds a linked list of `AVLTree` instances, one per spell category; combines O(1) average category lookup with O(log n) insert/search within a category
+
+---
+
 ## Skills Demonstrated
 
 | Topic | Covered in |
@@ -93,3 +112,6 @@ Combined everything into a production-style feature:
 | Recursive data structures | A6, A7 |
 | Java Serialization | A7 |
 | Algorithm implementation | A1 |
+| Double hashing / open addressing | A8 |
+| AVL tree with rotations | A8 |
+| Composite data structures | A8 |
