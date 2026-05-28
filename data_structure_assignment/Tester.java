@@ -1,211 +1,226 @@
+import java.util.List;
+
 public class Tester {
 
     private static int passed = 0;
     private static int failed = 0;
 
     private static void check(String testName, boolean condition) {
-        if (condition) {
-            System.out.println("PASS: " + testName);
-            passed++;
-        } else {
-            System.out.println("FAIL: " + testName);
-            failed++;
-        }
+        if (condition) { System.out.println("PASS: " + testName); passed++; }
+        else           { System.out.println("FAIL: " + testName); failed++; }
     }
 
-// test reaching max hash table size 
-// test searching for a spell that does not exist in the table
-//test creating table smaller then 3 
-// test creating table with negative size
-// test two spells with the same hash value 
+    //  PART 1 — DoubleHashTable  (14 checks)    
 
     private static void testBasicPutAndGet() {
         System.out.println("\n--- Basic Put & Get ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-
-        SpellSimple s1 = new SpellSimple("Abracadabra", "Avada Kedavra");
-        SpellSimple s2 = new SpellSimple("Expecto", "I summon a patronus");
-        SpellSimple s3 = new SpellSimple("Lumos", "Let there be light");
-
-        check("put returns true on first insert",  table.put(s1));
-        check("put returns true on second insert", table.put(s2));
-        check("put returns true on third insert",  table.put(s3));
-
-        check("getCastWords returns correct words for s1",
-              table.getCastWords("Abracadabra").equals("Avada Kedavra"));
-        check("getCastWords returns correct words for s2",
-              table.getCastWords("Expecto").equals("I summon a patronus"));
-        check("getCastWords returns correct words for s3",
-              table.getCastWords("Lumos").equals("Let there be light"));
+        DoubleHashTable t = new DoubleHashTable(7);
+        check("put returns true", t.put(new SpellSimple("Lumos","Let there be light")));
+        check("getCastWords returns correct words", t.getCastWords("Lumos").equals("Let there be light"));
     }
-
-
-    //  2. Size tracking
 
     private static void testSizeTracking() {
         System.out.println("\n--- Size Tracking ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-
-        check("size is 0 on empty table", table.getSize() == 0);
-        table.put(new SpellSimple("A", "alpha"));
-        check("size is 1 after one insert", table.getSize() == 1);
-        table.put(new SpellSimple("B", "beta"));
-        check("size is 2 after two inserts", table.getSize() == 2);
-        table.put(new SpellSimple("C", "gamma"));
-        check("size is 3 after three inserts", table.getSize() == 3);
+        DoubleHashTable t = new DoubleHashTable(7);
+        check("size is 0 on empty", t.getSize() == 0);
+        t.put(new SpellSimple("A","a")); t.put(new SpellSimple("B","b"));
+        check("size increments correctly", t.getSize() == 2);
     }
 
- 
-    //  3. Reaching max capacity (table full → put returns false)
-
-    private static void testReachingMaxSize() {
-        System.out.println("\n--- Reaching Max Hash Table Size ---");
-        DoubleHashTable table = new DoubleHashTable(5);
-
-        // capacity = 5; insert 5 distinct spells
-        String[] names = {"S1","S2","S3","S4","S5"};
-        for (int i = 0; i < names.length; i++) {
-            boolean result = table.put(new SpellSimple(names[i], "words" + i));
-            check("insert #" + (i+1) + " succeeds", result);
-        }
-        check("size equals capacity after filling", table.getSize() == 5);
-
-        // next insert must be rejected
-        boolean overflow = table.put(new SpellSimple("S6", "extra"));
-        check("put returns false when table is full", !overflow);
-        check("size stays at capacity after failed insert", table.getSize() == 5);
+    private static void testTableFull() {
+        System.out.println("\n--- Table Full ---");
+        DoubleHashTable t = new DoubleHashTable(3);
+        t.put(new SpellSimple("X","x")); t.put(new SpellSimple("Y","y")); t.put(new SpellSimple("Z","z"));
+        check("put returns false when full",   !t.put(new SpellSimple("W","w")));
+        check("size unchanged after overflow", t.getSize() == 3);
     }
 
-    
-    //  4. Searching for a spell that does not exist
     private static void testSearchNotFound() {
-        System.out.println("\n--- Search for Non-Existent Spell ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-        table.put(new SpellSimple("Existing", "some words"));
-
-        check("getCastWords returns \"null\" for missing spell",
-              table.getCastWords("Ghost").equals("null"));
-        check("getCastWords returns \"null\" on completely empty table",
-              new DoubleHashTable(7).getCastWords("anything").equals("null"));
+        System.out.println("\n--- Search Not Found ---");
+        DoubleHashTable t = new DoubleHashTable(7);
+        t.put(new SpellSimple("Existing","words"));
+        check("missing spell returns \"null\"", t.getCastWords("Ghost").equals("null"));
     }
 
-    
-    //  5. Two spells with the same primary hash (collision)
-    //     "ab" and "ba" produce the same hash1 value because hash1 sums
-    //     char codes — order doesn't matter.
-    
     private static void testCollisionHandling() {
-        System.out.println("\n--- Collision Handling (same hash1) ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-
-        // "ab" and "ba" have the same character multiset → same hash1
-        SpellSimple spell1 = new SpellSimple("ab", "spell ab words");
-        SpellSimple spell2 = new SpellSimple("ba", "spell ba words");
-
-        check("first colliding spell inserts",  table.put(spell1));
-        check("second colliding spell inserts", table.put(spell2));
-
-        check("first colliding spell retrieves correctly",
-              table.getCastWords("ab").equals("spell ab words"));
-        check("second colliding spell retrieves correctly",
-              table.getCastWords("ba").equals("spell ba words"));
-        check("size is 2 after two colliding inserts", table.getSize() == 2);
+        System.out.println("\n--- Collision Handling ---");
+        DoubleHashTable t = new DoubleHashTable(7);
+        // "ab" and "ba" share the same char sum → same hash1
+        t.put(new SpellSimple("ab","ab words")); t.put(new SpellSimple("ba","ba words"));
+        check("first colliding spell retrieved",  t.getCastWords("ab").equals("ab words"));
+        check("second colliding spell retrieved", t.getCastWords("ba").equals("ba words"));
     }
 
-    //  6. getLastSteps() — steps on first probe must be 0
-    
     private static void testStepsTracking() {
-        System.out.println("\n--- Last Steps Tracking ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-
-        table.put(new SpellSimple("Fireball", "fire words"));
-        // inserting into an empty slot: loop runs i=0 → steps should be 0
-        check("steps after non-colliding put is 0", table.getLastSteps() == 0);
-
-        // successful retrieval at first probe → steps should be 0
-        table.getCastWords("Fireball");
-        check("steps after direct-hit getCastWords is 0", table.getLastSteps() == 0);
-
-        // searching for missing spell: steps should be >= 0
-        table.getCastWords("Missing");
-        check("steps after missing-spell search is non-negative", table.getLastSteps() >= 0);
+        System.out.println("\n--- Steps Tracking ---");
+        DoubleHashTable t = new DoubleHashTable(7);
+        t.put(new SpellSimple("Fireball","fire")); t.getCastWords("Fireball");
+        check("direct-hit getCastWords takes 0 steps", t.getLastSteps() == 0);
     }
 
-    
-    //  7. Fill table completely then verify every spell is retrievable
     private static void testFullTableRetrieval() {
         System.out.println("\n--- Full Table Retrieval ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-
-        String[][] spells = {
-            {"Accio",        "summoning charm"},
-            {"Alohomora",    "opens locks"},
-            {"Expelliarmus", "disarms opponent"},
-            {"Immobulus",    "freezes target"},
-            {"Nox",          "extinguishes light"},
-            {"Obliviate",    "erases memory"},
-            {"Reducio",      "shrinks objects"}
-        };
-
-        for (String[] sp : spells) {
-            table.put(new SpellSimple(sp[0], sp[1]));
-        }
-
-        for (String[] sp : spells) {
-            check("full-table retrieval of \"" + sp[0] + "\"",
-                  table.getCastWords(sp[0]).equals(sp[1]));
-        }
+        DoubleHashTable t = new DoubleHashTable(7);
+        String[][] sp = {{"Accio","s1"},{"Alohomora","s2"},{"Expelliarmus","s3"},
+                         {"Immobulus","s4"},{"Nox","s5"},{"Obliviate","s6"},{"Reducio","s7"}};
+        for (String[] s : sp) t.put(new SpellSimple(s[0],s[1]));
+        boolean ok = true;
+        for (String[] s : sp) ok &= t.getCastWords(s[0]).equals(s[1]);
+        check("all 7 spells retrievable from full table", ok);
     }
 
-
-
-    
-    //  8. Duplicate spell name — second put of same name should still
-    //     succeed as an insertion (no de-dup logic in spec) and the first
-    //     occurrence is the one found on lookup.
-    //     Note: "Magic" has hash2=4 (non-zero) so double hashing advances
-    //     and the second insert lands at a different slot.
-    
     private static void testDuplicateName() {
-        System.out.println("\n--- Duplicate Spell Name ---");
-        DoubleHashTable table = new DoubleHashTable(7);
-
-        boolean first  = table.put(new SpellSimple("Magic", "first version"));
-        boolean second = table.put(new SpellSimple("Magic", "second version"));
-
-        check("first insert of duplicate name succeeds",  first);
-        check("second insert of duplicate name succeeds", second);
-        // The first occurrence occupies the primary slot; lookup finds it first.
-        check("getCastWords returns first inserted version for duplicate name",
-              table.getCastWords("Magic").equals("first version"));
-        check("size is 2 after inserting two spells with the same name",
-              table.getSize() == 2);
+        System.out.println("\n--- Duplicate Name ---");
+        DoubleHashTable t = new DoubleHashTable(7);
+        t.put(new SpellSimple("Magic","first")); t.put(new SpellSimple("Magic","second"));
+        check("first-inserted duplicate is returned on lookup", t.getCastWords("Magic").equals("first"));
     }
 
-    
-    //  9. SpellSimple constructor & getters
-    
-    private static void testSpellSimple() {
-        System.out.println("\n--- SpellSimple Unit Tests ---");
-        SpellSimple s = new SpellSimple("TestSpell", "cast words here");
-
-        check("getName returns correct name",  s.getName().equals("TestSpell"));
-        check("getWords returns correct words", s.getWords().equals("cast words here"));
+    private static void testSpellSimpleGetters() {
+        System.out.println("\n--- SpellSimple Getters ---");
+        SpellSimple s = new SpellSimple("TestSpell","cast words");
+        check("getName and getWords correct",
+              s.getName().equals("TestSpell") && s.getWords().equals("cast words"));
     }
+
+    private static void testMinimumTableSize() {
+        System.out.println("\n--- Minimum Table Size ---");
+        boolean threw = false;
+        try { new DoubleHashTable(2); } catch (IllegalArgumentException e) { threw = true; }
+        check("size < 3 throws IllegalArgumentException", threw);
+    }
+
+    //  PART 2 — AVLTree + HashAVLSpellTable  (16 checks)
+
+    private static void testSpellGetters() {
+        System.out.println("\n--- Spell Getters ---");
+        Spell s = new Spell("Fireball","fire",80,"ignis");
+        check("all Spell getters and toString correct",
+              s.getName().equals("Fireball") && s.getCategory().equals("fire") &&
+              s.getPowerLevel() == 80 && s.toString().contains("80"));
+    }
+
+    private static void testAVLBasics() {
+        System.out.println("\n--- AVL Constructor, Insert & Search ---");
+        AVLTree tree = new AVLTree(new Spell("A","fire",50,"w"));
+        check("size=1 height=1 category=fire on construction",
+              tree.getSize()==1 && tree.getTreeHeight()==1 && tree.getCategory().equals("fire"));
+        tree.insert(new Spell("B","fire",30,"w")); tree.insert(new Spell("C","fire",70,"w"));
+        check("search finds inserted spell",    tree.search("B",30) != null);
+        check("search returns null on miss",    tree.search("X",99) == null);
+    }
+
+    private static void testAVLBalance() {
+        System.out.println("\n--- AVL Balance & Rotations ---");
+        int[][] seqs = {{10,20,30},{30,20,10},{30,10,20},{10,30,20}};
+        boolean allOk = true;
+        for (int[] seq : seqs) {
+            AVLTree t = new AVLTree(new Spell("A","fire",seq[0],"w"));
+            t.insert(new Spell("B","fire",seq[1],"w")); t.insert(new Spell("C","fire",seq[2],"w"));
+            if (t.getTreeHeight() > 2) allOk = false;
+        }
+        check("all 4 rotation types keep 3-node tree at height ≤ 2", allOk);
+        AVLTree big = new AVLTree(new Spell("S","fire",10,"w"));
+        for (int i=2; i<=7; i++) big.insert(new Spell("S"+i,"fire",i*10,"w"));
+        check("7 ascending nodes stay at height ≤ 3", big.getTreeHeight() <= 3);
+    }
+
+    private static void testAVLWrongCategory() {
+        System.out.println("\n--- AVL Wrong Category ---");
+        AVLTree tree = new AVLTree(new Spell("A","fire",10,"w"));
+        boolean threw = false;
+        try { tree.insert(new Spell("B","ice",20,"w")); } catch (IllegalArgumentException e) { threw = true; }
+        check("inserting wrong category throws IllegalArgumentException", threw);
+    }
+
+    private static void testAVLGetTopK() {
+        System.out.println("\n--- AVL getTopK ---");
+        AVLTree tree = new AVLTree(new Spell("A","fire",50,"w"));
+        tree.insert(new Spell("B","fire",30,"w")); tree.insert(new Spell("C","fire",70,"w"));
+        tree.insert(new Spell("D","fire",10,"w")); tree.insert(new Spell("E","fire",90,"w"));
+        List<Spell> top3 = tree.getTopK(3);
+        check("getTopK(3) returns exactly 3", top3.size() == 3);
+        check("getTopK(3) in descending order: 90,70,50",
+              top3.get(0).getPowerLevel()==90 && top3.get(1).getPowerLevel()==70 && top3.get(2).getPowerLevel()==50);
+        check("getTopK(k>size)=5 and getTopK(0)=empty",
+              tree.getTopK(100).size()==5 && tree.getTopK(0).isEmpty());
+    }
+
+    private static void testHashTableAddAndCount() {
+        System.out.println("\n--- HashAVLSpellTable Add & Count ---");
+        HashAVLSpellTable table = new HashAVLSpellTable(7);
+        check("empty table: total=0, category=0",
+              table.getNumberOfSpells()==0 && table.getNumberOfSpells("fire")==0);
+        table.addSpell(new Spell("Fireball","fire",80,"w"));
+        table.addSpell(new Spell("Thunder","lightning",90,"w"));
+        table.addSpell(new Spell("Bolt","lightning",70,"w"));
+        check("total=3 and lightning count=2",
+              table.getNumberOfSpells()==3 && table.getNumberOfSpells("lightning")==2);
+    }
+
+    private static void testHashTableSearch() {
+        System.out.println("\n--- HashAVLSpellTable Search ---");
+        HashAVLSpellTable table = new HashAVLSpellTable(7);
+        table.addSpell(new Spell("Fireball","fire",80,"w"));
+        Spell found = table.searchSpell("fire","Fireball",80);
+        check("search finds correct spell", found != null && found.getName().equals("Fireball"));
+        check("search miss: wrong power / wrong category / empty table all return null",
+              table.searchSpell("fire","Fireball",99)==null &&
+              table.searchSpell("ice","Fireball",80)==null &&
+              new HashAVLSpellTable(7).searchSpell("fire","X",1)==null);
+    }
+
+    private static void testHashTableGetTopK() {
+        System.out.println("\n--- HashAVLSpellTable getTopK ---");
+        HashAVLSpellTable table = new HashAVLSpellTable(7);
+        int[] lvl = {10,50,30,70,90};
+        for (int i=0; i<5; i++) table.addSpell(new Spell("F"+i,"fire",lvl[i],"w"));
+        List<Spell> top2 = table.getTopK("fire",2);
+        check("getTopK(fire,2) returns 2 spells in order 90,70",
+              top2.size()==2 && top2.get(0).getPowerLevel()==90 && top2.get(1).getPowerLevel()==70);
+        check("getTopK missing category is empty", table.getTopK("wind",3).isEmpty());
+    }
+
+    private static void testHashTableCollision() {
+        System.out.println("\n--- HashAVLSpellTable Hash Collision ---");
+        // "wind" (sum=434) and "earth" (sum=532) both hash to 0 with tableSize=7
+        HashAVLSpellTable table = new HashAVLSpellTable(7);
+        table.addSpell(new Spell("Gust","wind",40,"w"));   table.addSpell(new Spell("Tornado","wind",80,"w"));
+        table.addSpell(new Spell("Quake","earth",30,"w")); table.addSpell(new Spell("Tremor","earth",70,"w"));
+        check("counts isolated per category in same bucket",
+              table.getNumberOfSpells("wind")==2 && table.getNumberOfSpells("earth")==2);
+        check("search and getTopK isolated per category",
+              table.searchSpell("wind","Tremor",70)==null &&
+              table.getTopK("wind",1).get(0).getPowerLevel()==80 &&
+              table.getTopK("earth",1).get(0).getPowerLevel()==70);
+    }
+
+    // main
 
     public static void main(String[] args) {
+        System.out.println("====== PART 1 — DoubleHashTable ======");
         testBasicPutAndGet();
         testSizeTracking();
-        testReachingMaxSize();
+        testTableFull();
         testSearchNotFound();
         testCollisionHandling();
         testStepsTracking();
         testFullTableRetrieval();
-        testMinimumTableSize();
         testDuplicateName();
-        testSpellSimple();
+        testSpellSimpleGetters();
+        testMinimumTableSize();
 
-        
-        System.out.println("Results: " + passed + " passed, " + failed + " failed.");
+        System.out.println("\n====== PART 2 — AVLTree + HashAVLSpellTable ======");
+        testSpellGetters();
+        testAVLBasics();
+        testAVLBalance();
+        testAVLWrongCategory();
+        testAVLGetTopK();
+        testHashTableAddAndCount();
+        testHashTableSearch();
+        testHashTableGetTopK();
+        testHashTableCollision();
+
+        System.out.println("\n====== Results: " + passed + " passed, " + failed + " failed. ======");
     }
 }

@@ -55,11 +55,11 @@ public class HashAVLSpellTable {
         return null;
     }
 
-    public int getNumberSpells(){
+    public int getNumberOfSpells(){
         return this.numSpells;
     }
 
-    public int getNumberSpells(String category){
+    public int getNumberOfSpells(String category){
         int index = hash(category);
         for (AVLTree tree : buckets[index]) {
             if (tree.getCategory().equals(category)) {

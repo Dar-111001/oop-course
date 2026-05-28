@@ -18,7 +18,7 @@ public class AVLTree {
             this.spell = spell;
             this.left = null;
             this.right = null;
-            this.height = 1; // height of a new node is 1
+            this.height = 0;
         }
 
     }
@@ -74,19 +74,20 @@ public class AVLTree {
     // from this point on its helper functions i added
 
     public List<Spell> reverseInOrder(Node node, List<Spell> topKSpells, int k) {
-        // run reverse in-order traversal to get spells from largest powerLevel to lowest
         if (node == null || topKSpells.size() == k) {
             return topKSpells;
         }
         reverseInOrder(node.right, topKSpells, k);
-        topKSpells.add(node.spell);
-        reverseInOrder(node.left, topKSpells, k);
+        if (topKSpells.size() < k) {
+            topKSpells.add(node.spell);
+            reverseInOrder(node.left, topKSpells, k);
+        }
         return topKSpells;
     }
 
 
     private int height(Node node) {
-        return node == null ? 0 : node.height;
+        return node == null ? -1 : node.height;
     }
 
     private Spell searchHelper(Node node, String spellName, int powerLevel) {

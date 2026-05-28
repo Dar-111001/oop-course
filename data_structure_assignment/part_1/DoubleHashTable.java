@@ -5,8 +5,11 @@ public class DoubleHashTable {
     private int steps=0;
 
     public DoubleHashTable(int capacity) {
+        if (capacity < 3) {
+            throw new IllegalArgumentException("Table capacity must be at least 3.");
+        }
         this.capacity = capacity;
-        this.table = new SpellSimple[capacity];//array of null that will hold the spells, initialized to null
+        this.table = new SpellSimple[capacity];
         this.size = 0;
         this.steps = 0;
     }
@@ -71,6 +74,6 @@ public class DoubleHashTable {
         for (int ch=0; ch<name.length(); ch++) {
             hash_val+= name.charAt(ch)*13;
         }
-        return  (1+hash_val) % (capacity-2);
+        return 1 + (hash_val % (capacity-2));
     }
 }
